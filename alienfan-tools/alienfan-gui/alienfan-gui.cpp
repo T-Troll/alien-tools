@@ -25,7 +25,7 @@ HWND mDlg = NULL, fanWindow = NULL, tipWindow = NULL, tempList = NULL;
 
 const char* pModes[] = { "Off", "Enabled", "Aggressive", "Efficient", "Efficient aggressive", ""};
 
-GUID* sch_guid, perfset;
+//GUID* sch_guid, perfset;
 
 NOTIFYICONDATA niDataFC;
 
@@ -524,14 +524,15 @@ LRESULT CALLBACK FanDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam
         SendMessage(hDlg, SW_SHOW, SIZE_MINIMIZED, 0);
         break;
     case WM_DESTROY:
+        //LocalFree(sch_guid);
         PostQuitMessage(0);
         break;
-    case WM_ENDSESSION:
-        // Shutdown/restart scheduled....
-        fan_conf->Save();
-        mon->Stop();
-        LocalFree(sch_guid);
-        exit(0);
+    //case WM_ENDSESSION:
+    //    // Shutdown/restart scheduled....
+    //    fan_conf->Save();
+    //    mon->Stop();
+    //    LocalFree(sch_guid);
+    //    exit(0);
     case WM_POWERBROADCAST:
         switch (wParam) {
         case PBT_APMRESUMEAUTOMATIC:

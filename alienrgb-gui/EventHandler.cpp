@@ -358,14 +358,16 @@ static VOID CALLBACK WaitCallback(PVOID hWaitObject,BOOLEAN flag) {
 		//eve->SwitchActiveProfile(NULL);
 		eve->CheckProfileChange();
 	}
+	DebugPrint("Events: Destroy app finished with code " + to_string(flag) + "\n");
 }
 
 // Create/destroy callback - switch profile if new/closed process in app list
 static VOID CALLBACK CCreateProc(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWND hwnd, LONG idObject, LONG idChild, DWORD dwEventThread, DWORD dwmsEventTime) {
 	profile* prof;
 	if (hwnd && idObject == OBJID_WINDOW && idChild == CHILDID_SELF && (prof = conf->FindProfileByApp(GetProcessData(hwnd)))) {
-		DebugPrint("Events: triggered\n");
+		//DebugPrint("Events: triggered\n");
 		if (dwEvent == EVENT_OBJECT_DESTROY && prof == conf->activeProfile) {
+			DebugPrint("Events: Destroy active app\n");
 			DWORD prcId;
 			GetWindowThreadProcessId(hwnd, &prcId);
 			HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, prcId);
@@ -375,8 +377,8 @@ static VOID CALLBACK CCreateProc(HWINEVENTHOOK hWinEventHook, DWORD dwEvent, HWN
 				hProcess,
 				WaitCallback,
 				ctx,
-				2000,
-				WT_EXECUTEONLYONCE | WT_EXECUTEINWAITTHREAD
+				3000,
+				WT_EXECUTEONLYONCE //| WT_EXECUTEINWAITTHREAD
 			);
 		} else
 			eve->CheckProfileChange();

@@ -218,7 +218,7 @@ void FXHelper::QueryCommand(WORD pid, LightQueryElement &lqe) {
 
 // Clear light states before forced update
 void FXHelper::ClearAndRefresh(bool force) {
-	QueryAllDevs(LightQueryElement({ 0,5 }));
+	QueryAllDevs(LightQueryElement({ 0, FX_CLEAR_STATE }));
 	Refresh(force);
 }
 
@@ -231,7 +231,7 @@ void FXHelper::QueryAllDevs(LightQueryElement& lqe) {
 }
 
 void FXHelper::QueryUpdate(byte force) {
-	QueryAllDevs(LightQueryElement({ force, 1 }));
+	QueryAllDevs(LightQueryElement({ force, FX_DEVICE_UPDATE }));
 }
 
 void FXHelper::SetLight(DWORD lgh, vector<AlienRGB_SDK::Afx_action>* actions)
@@ -239,7 +239,7 @@ void FXHelper::SetLight(DWORD lgh, vector<AlienRGB_SDK::Afx_action>* actions)
 	auto dev = conf->afx_dev.GetDeviceById(LOWORD(lgh));
 	if (dev && dev->present && actions->size()) {
 		LightQueryElement newBlock{ (byte)HIWORD(lgh), 
-			(byte)(conf->afx_dev.GetFlags(dev, HIWORD(lgh)) & ALIENRGB_FLAG_POWER ? 4 : 0), (byte)actions->size() };
+			(byte)(conf->afx_dev.GetFlags(dev, HIWORD(lgh)) & ALIENRGB_FLAG_POWER ? FX_POWER_COLOR : FX_COLOR_CHANGE), (byte)actions->size() };
 		memcpy(newBlock.actions, actions->data(), newBlock.actsize * sizeof(AlienRGB_SDK::Afx_action));
 		for (int i = 0; i < newBlock.actsize; i++) {
 			AlienRGB_SDK::Afx_action* action = &newBlock.actions[i];
@@ -270,8 +270,8 @@ void FXHelper::SetState(bool force) {
 		if (mDlg)
 			conf->SetIconState();
 		if (force && !finalPBState)
-			QueryAllDevs(LightQueryElement({ 1, 2 }));
-		QueryAllDevs(LightQueryElement({ 0, 2 }));
+			QueryAllDevs(LightQueryElement({ 1, FX_DEVICE_BRIGHTNESS }));
+		QueryAllDevs(LightQueryElement({ 0, FX_DEVICE_BRIGHTNESS }));
 	}
 }
 
@@ -731,20 +731,20 @@ DWORD WINAPI CLightsProc(LPVOID param) {
 			src->modifyQuery.unlockWrite();
 
 			switch (current.command) {
-			case 5: // clear light states
+			case FX_CLEAR_STATE: // clear light states
 				lstate.clear();
 				// ... but keep power button state, if present!
 				if (pb.actsize) {
 					memcpy(lstate[pb.light].actions, pb.actions, 2 * sizeof(AlienRGB_SDK::Afx_action));
 				}
 				break;
-			case 3: { // scheduled to remove
+			case FX_DEVICE_REMOVE: { // scheduled to remove
 				delete dev->dev;
 				dev->dev = NULL;
 				lightQuery->lstate.clear();
 				//dev_query.clear();
 			} break;
-			case 2: { // set brightness
+			case FX_DEVICE_BRIGHTNESS: { // set brightness
 				bool pbstate = current.light || src->finalPBState;// , needRefresh = false;
 				byte fbright = (byte)(current.light ?
 					conf->stateDimmed && conf->dimPowerButton ? conf->dimmingPower : conf->fullPower
@@ -756,7 +756,7 @@ DWORD WINAPI CLightsProc(LPVOID param) {
 				}
 				//DebugPrint("Set brightness " + to_string(src->finalBrightness) + " for device " + to_string(dev->pid) + "\n");
 			} break;
-			case 1: { // update command
+			case FX_DEVICE_UPDATE: { // update command
 				DebugPrint("Updating device " + to_string(dev->pid) + ", " + to_string(dev_query.size()) + " lights, " + to_string(lightQuery->lightQuery.size()) + " in query\n");
 				if (dev && dev_query.size() && dev->present && conf->activeProfile->effects[dev->devID].empty()
 					/*&& lightQuery->lightQuery.size() < dev->lights.size() * 3*/) {
@@ -767,27 +767,25 @@ DWORD WINAPI CLightsProc(LPVOID param) {
 				dev_query.clear();
 				//DebugPrint("Update complete\n");
 			} break;
-			case 4: { // power button
+			case FX_POWER_COLOR: { // power button
 				if (current.actsize < 2)
 					memcpy(&current.actions[1], current.actions, sizeof(AlienRGB_SDK::Afx_action));
 				current.actions[0].type = current.actions[1].type = AlienRGB_SDK::AlienFX_A_Power;
 				current.actsize = 2;
 				pb = current;
 			} // no break, set light
-			case 0: { // set light
+			case FX_COLOR_CHANGE: { // set light
 				// Check if same color and effect...
 				if (lstate.count(current.light) && current.actsize == lstate[current.light].actsize && 
 						!memcmp(current.actions, lstate[current.light].actions, current.actsize * sizeof(AlienRGB_SDK::Afx_action))) {
 					// skip light update
 					//DebugPrint("Light update for " + to_string(pid) + ", " + to_string(current.light) + " not refreshed (same).\n");
-					//src->modifyQuery.unlockWrite();
 					break;
 				}
 				else {
 					lstate[current.light].actsize = current.actsize;
 					memcpy(lstate[current.light].actions, current.actions, current.actsize * sizeof(AlienRGB_SDK::Afx_action));
 				}
-				//src->modifyQuery.unlockWrite();
 				// form actblock...
 				AlienRGB_SDK::Afx_lightblock ablock{ current.light };
 				ablock.act.resize(current.actsize);

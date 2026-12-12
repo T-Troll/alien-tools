@@ -8,6 +8,13 @@ struct LightEventData {
 		PWM = 0, Fan = 0;
 };
 
+#define FX_COLOR_CHANGE 0
+#define FX_DEVICE_UPDATE 1
+#define FX_DEVICE_BRIGHTNESS 2
+#define FX_DEVICE_REMOVE 3
+#define FX_POWER_COLOR 4
+#define FX_CLEAR_STATE 5
+
 struct LightQueryElement {
 	byte light;	  // lightID or forced state
 	byte command; // 0 - color, 1 - update, 2 - set brightness, 3 - device clean, 4 - power button, 5 - light state clean

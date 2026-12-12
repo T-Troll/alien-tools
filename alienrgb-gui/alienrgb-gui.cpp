@@ -707,11 +707,11 @@ BOOL CALLBACK MainDialog(HWND hDlg, UINT message, WPARAM wParam, LPARAM lParam) 
 		dxgi_Restart();
 		//ChangeDisplaySettings() - ToDo - change freqs using it.
 		break;
-	case WM_ENDSESSION:
-		// Shutdown/restart scheduled....
-		DebugPrint("Shutdown initiated\n");
-		PauseSystem();
-		break;
+	//case WM_ENDSESSION:
+	//	// Shutdown/restart scheduled....
+	//	DebugPrint("Shutdown initiated\n");
+	//	PauseSystem();
+	//	break;
 	case WM_HOTKEY:
 		if (wParam > 9 && wParam - 11 <= conf->profiles.size()) { // Profile switch
 			SelectProfile(wParam == 10 ? conf->FindDefaultProfile() : conf->profiles[wParam - 11]);

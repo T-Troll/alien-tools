@@ -6,7 +6,7 @@ extern ConfigFan* fan_conf;
 extern MonHelper* mon;
 HWND fanWindow = NULL, tipWindow = NULL, tempList = NULL;
 
-GUID* sch_guid, perfset;
+//GUID* sch_guid, perfset;
 
 extern INT_PTR CALLBACK FanCurve(HWND, UINT, WPARAM, LPARAM);
 extern DWORD WINAPI CheckFanOverboost(LPVOID lpParam);

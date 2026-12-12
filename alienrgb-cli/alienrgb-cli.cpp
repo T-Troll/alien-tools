@@ -104,7 +104,7 @@ vector<AlienRGB_SDK::Afx_action> ParseActions(vector<ARG>* args, int startPos) {
 
 int main(int argc, char* argv[])
 {
-	printf("alienrgb-cli v9.6.2\n");
+	printf("alienrgb-cli v10.2.0.1\n");
 	if (argc < 2)
 	{
 		printUsage();
@@ -125,9 +125,9 @@ int main(int argc, char* argv[])
 	if (afx_map.activeDevices) {
 		devType = 1;
 		// set brightness
-		for (auto& dev : afx_map.fxdevs)
-			if (dev.present)
-				afx_map.SetDeviceBrightness(&dev, 255, true);
+		//for (auto& dev : afx_map.fxdevs)
+		//	if (dev.present)
+		//		afx_map.SetDeviceBrightness(&dev, 255, true);
 	}
 	printf(", %d low-level devices found.\n", afx_map.activeDevices);
 

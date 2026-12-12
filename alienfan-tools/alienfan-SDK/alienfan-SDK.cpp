@@ -5,7 +5,7 @@
 
 #pragma warning(disable:4242)
 
-#define _TRACE_
+//#define _TRACE_
 
 typedef BOOLEAN (WINAPI *ACPIF)(LPWSTR, LPWSTR);
 

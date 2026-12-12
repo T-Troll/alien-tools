@@ -130,7 +130,7 @@ namespace AlienRGB_SDK {
 				//break;
 			case API_V8:
 				if (needV8Feature) {
-					//Sleep(4);
+					Sleep(4);
 					bool res = HidD_SetFeature(devHandle, buffer, length);
 					Sleep(6);
 					return res;
@@ -739,11 +739,11 @@ namespace AlienRGB_SDK {
 		switch (version) {
 		case API_V8:
 			PrepareAndSend(COMMV8_setBrightness, { {2, {bright}} });
-			return true;
+			return false;
 		case API_V5:
 			Reset();
 			PrepareAndSend(COMMV5_turnOnSet, { {4, {bright}} });
-			return true;
+			return false;
 		case API_V4: {
 			int pos = 6;
 			vector<Afx_icommand> mods;// { { 3, { (byte)(0x64 - bright), 0, (byte)mappings->size() } }/*, { 6, idlist}*/ };
@@ -762,7 +762,7 @@ namespace AlienRGB_SDK {
 				mods.push_back({ 3,{(byte)(0x64 - bright), 0, (byte)(pos - 6)} });
 				PrepareAndSend(COMMV4_turnOn, &mods);
 			}
-			return true;
+			return false;
 		}
 		case API_V3: case API_V2:
 			if (!bright || !oldBr) {
@@ -772,7 +772,7 @@ namespace AlienRGB_SDK {
 			PrepareAndSend(COMMV1_dim, { { 2,{bright} } });
 			return bright && !oldBr;
 		case API_V6: case API_V7: //case API_V9:
-			return true;
+			return bright != oldBr;
 #ifndef NOACPILIGHTS
 		case API_ACPI:
 			bright = brightness * 0xf / 0xff;
